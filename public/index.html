@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Website Tracker — Site diagnostics</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Website Tracker home">
+          <span class="brand-mark" aria-hidden="true">◎</span>
+          <span>Website Tracker</span>
+        </a>
+        <span class="local-badge"><span></span> Local diagnostics</span>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">NETWORK TOOLKIT <span>·</span> 01</p>
+        <h1 id="page-title">Is your website<br><span>up and running?</span></h1>
+        <p class="subtitle">A clear, quick look at availability, connection health, and the details behind a URL.</p>
+      </section>
+
+      <form class="search" id="diagnostic-form">
+        <label class="sr-only" for="url-input">Website URL</label>
+        <span class="url-icon" aria-hidden="true">↗</span>
+        <input id="url-input" name="url" type="url" placeholder="https://example.com" autocomplete="url" required>
+        <button id="submit-button" type="submit"><span>Run check</span><span aria-hidden="true">→</span></button>
+      </form>
+      <p class="form-hint">Only public HTTP and HTTPS sites can be checked.</p>
+
+      <section id="result" class="result hidden" aria-live="polite">
+        <div class="summary-card">
+          <div class="status-heading">
+            <span id="status-icon" class="status-icon" aria-hidden="true"></span>
+            <div>
+              <p class="label">WEBSITE STATUS</p>
+              <h2 id="status-title">Checking…</h2>
+            </div>
+            <span id="status-code" class="status-code"></span>
+          </div>
+          <p id="result-url" class="result-url"></p>
+          <div class="metrics">
+            <div><span class="metric-label">HTTP response</span><strong id="metric-http">—</strong></div>
+            <div><span class="metric-label">Ping</span><strong id="metric-ping">—</strong></div>
+            <div><span class="metric-label">Total time</span><strong id="metric-time">—</strong></div>
+          </div>
+        </div>
+
+        <div id="error-panel" class="error-panel hidden" role="alert"></div>
+        <div id="details" class="details hidden">
+          <details open>
+            <summary><span>Connection</span><span id="connection-summary" class="detail-summary"></span></summary>
+            <div class="detail-content" id="connection-details"></div>
+          </details>
+          <details>
+            <summary><span>HTTP response</span><span id="http-summary" class="detail-summary"></span></summary>
+            <div class="detail-content" id="http-details"></div>
+          </details>
+          <details>
+            <summary><span>TLS certificate</span><span id="tls-summary" class="detail-summary"></span></summary>
+            <div class="detail-content" id="tls-details"></div>
+          </details>
+          <details>
+            <summary><span>Page information</span><span id="page-summary" class="detail-summary"></span></summary>
+            <div class="detail-content" id="page-details"></div>
+          </details>
+          <details>
+            <summary><span>Diagnostic log</span><span id="log-summary" class="detail-summary"></span></summary>
+            <div class="detail-content" id="log-details" aria-live="polite"></div>
+          </details>
+        </div>
+      </section>
+
+      <footer>
+        <span>Built for clear answers, not noise.</span>
+        <span>Checks run from your local instance.</span>
+      </footer>
+    </main>
+  </body>
+</html>
