@@ -14,6 +14,8 @@ const assets = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
+  '/fx.js': ['fx.js', 'text/javascript; charset=utf-8'],
+  '/fx.css': ['fx.css', 'text/css; charset=utf-8'],
   '/favicon.svg': ['favicon.svg', 'image/svg+xml'],
 };
 
@@ -87,7 +89,8 @@ function readJson(request) {
 }
 
 const server = http.createServer(async (request, response) => {
-  const pathname = new URL(request.url, 'http://localhost').pathname;
+  // Split by hand: new URL() throws on targets such as "//" and would crash the process.
+  const pathname = request.url.split('?')[0];
   if (pathname === '/api/diagnose' && request.method === 'POST') {
     if (!isAllowedLocalRequest(request)) {
       sendJson(response, 403, {
@@ -105,7 +108,7 @@ const server = http.createServer(async (request, response) => {
     let body;
     try {
       body = await readJson(request);
-      parseTarget(body.url);
+      parseTarget(body?.url);
     } catch (error) {
       if (error.code === 'BODY_TOO_LARGE') return;
       const status = error instanceof DiagnosticError ? error.statusCode : 500;
@@ -149,7 +152,9 @@ const server = http.createServer(async (request, response) => {
       'content-security-policy': "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'",
       'referrer-policy': 'no-referrer',
     });
-    fs.createReadStream(path.join(publicDir, filename)).pipe(response);
+    fs.createReadStream(path.join(publicDir, filename))
+      .on('error', () => response.destroy())
+      .pipe(response);
     return;
   }
 
@@ -157,6 +162,11 @@ const server = http.createServer(async (request, response) => {
   response.end('Not found');
 });
 
-server.listen(port, host, () => {
-  console.log(`Website Tracker listening on http://${host}:${port}`);
-});
+if (require.main === module) {
+  server.listen(port, host, () => {
+    const shownHost = net.isIP(host) === 6 ? `[${host}]` : host;
+    console.log(`Website Tracker listening on http://${shownHost}:${port}`);
+  });
+}
+
+module.exports = { server };

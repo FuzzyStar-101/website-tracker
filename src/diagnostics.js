@@ -308,23 +308,33 @@ async function requestWithFallback(url, addresses, deadline, onAttempt = () => {
   throw lastError ?? new DiagnosticError('No public address was available to connect to.', 502, 'CONNECTION_FAILED');
 }
 
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+function decodeEntities(text) {
+  return text.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (match, name) => {
+    if (name[0] !== '#') return ENTITIES[name.toLowerCase()] ?? match;
+    const code = name[1].toLowerCase() === 'x' ? parseInt(name.slice(2), 16) : Number(name.slice(1));
+    return code <= 0x10ffff ? String.fromCodePoint(code) : match;
+  });
+}
+
 function extractHtml(body) {
-  const title = body.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1]
-    ?.replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 300) ?? null;
-  const metadata = {};
-  const tags = body.match(/<meta\b[^>]*>/gi) ?? [];
+  // Tag lengths are bounded so a hostile page cannot stall the event loop.
+  const rawTitle = body.match(/<title\b[^>]{0,1024}>([\s\S]{0,4096}?)<\/title\s*>/i)?.[1];
+  const title = rawTitle === undefined
+    ? null
+    : decodeEntities(rawTitle.replace(/<[^<>]*>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, 300);
+  const metadata = Object.create(null);
+  const tags = body.match(/<meta\b[^>]{0,4096}>/gi) ?? [];
   for (const tag of tags) {
     const attrs = {};
-    for (const match of tag.matchAll(/([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s/>]+))/g)) {
+    for (const match of tag.matchAll(/(?<![^\s=/<>"'])([^\s=/<>"']{1,100})\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s/>]+))/g)) {
       attrs[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4] ?? '';
     }
     const key = (attrs.name || attrs.property || '').toLowerCase();
-    if (key && attrs.content && !metadata[key]) metadata[key] = attrs.content.slice(0, 500);
+    if (key && attrs.content && !metadata[key]) metadata[key] = decodeEntities(attrs.content).slice(0, 500);
   }
-  return { title, metadata };
+  return { title, metadata: { ...metadata } };
 }
 
 function certificateDetails(result) {
@@ -348,11 +358,15 @@ function certificateDetails(result) {
 
 function pingHost(address, timeoutMs = 2_500) {
   const platform = process.platform;
-  const command = 'ping';
+  // macOS ping is IPv4-only; IPv6 needs ping6, which has no -W option.
+  const macIPv6 = platform === 'darwin' && net.isIPv6(address);
+  const command = macIPv6 ? 'ping6' : 'ping';
   const args = platform === 'win32'
     ? ['-n', '1', '-w', String(timeoutMs), address]
-    : platform === 'darwin'
-      ? ['-c', '1', '-W', String(timeoutMs), address]
+    : macIPv6
+      ? ['-c', '1', address]
+      : platform === 'darwin'
+        ? ['-c', '1', '-W', String(timeoutMs), address]
       : ['-c', '1', '-W', String(Math.ceil(timeoutMs / 1000)), address];
 
   return new Promise((resolve) => {

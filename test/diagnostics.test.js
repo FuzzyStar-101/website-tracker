@@ -232,3 +232,17 @@ test('extracts basic title and metadata without executing markup', () => {
   assert.equal(result.metadata.description, 'A sample');
   assert.equal(result.metadata['og:title'], 'Open Graph');
 });
+
+test('decodes HTML entities in titles and metadata', () => {
+  const result = extractHtml('<title>A &amp; B &#39;C&#x27;</title><meta name="description" content="x &lt; y">');
+  assert.equal(result.title, "A & B 'C'");
+  assert.equal(result.metadata.description, 'x < y');
+});
+
+test('parses hostile unterminated tags quickly', () => {
+  const started = performance.now();
+  extractHtml('<meta '.repeat(90_000));
+  extractHtml('<title>'.repeat(75_000));
+  extractHtml(`<meta ${'a'.repeat(4000)}>`.repeat(128));
+  assert.ok(performance.now() - started < 8_000);
+});

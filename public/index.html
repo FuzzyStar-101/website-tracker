@@ -1,85 +1,111 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f7fb">
+    <meta name="theme-color" content="#191c20">
     <title>Website Tracker — Site diagnostics</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/fx.css">
     <script src="/app.js" defer></script>
+    <script src="/fx.js" defer></script>
   </head>
   <body>
-    <main class="shell">
+    <div class="shell">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Website Tracker home">
-          <span class="brand-mark" aria-hidden="true">◎</span>
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="6.25"></circle>
+              <circle cx="10" cy="10" r="2"></circle>
+              <path d="M10 1.5v2M18.5 10h-2M10 18.5v-2M1.5 10h2"></path>
+            </svg>
+          </span>
           <span>Website Tracker</span>
         </a>
-        <span class="local-badge"><span></span> Local diagnostics</span>
+        <nav class="topbar-tools" aria-label="Application">
+          <span class="local-badge"><span aria-hidden="true"></span> Local instance</span>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+            <svg class="theme-icon theme-icon-light" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.2"></circle>
+              <path d="M10 1.8v2M10 16.2v2M18.2 10h-2M3.8 10h-2m14-5.8-1.4 1.4m-8.8 8.8-1.4 1.4m11.6 0-1.4-1.4m-8.8-8.8L4.2 4.2"></path>
+            </svg>
+            <svg class="theme-icon theme-icon-dark" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M16.8 12.4A7.2 7.2 0 0 1 7.6 3.2a7.3 7.3 0 1 0 9.2 9.2Z"></path>
+            </svg>
+          </button>
+        </nav>
       </header>
 
-      <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">NETWORK TOOLKIT <span>·</span> 01</p>
-        <h1 id="page-title">Is your website<br><span>up and running?</span></h1>
-        <p class="subtitle">A clear, quick look at availability, connection health, and the details behind a URL.</p>
-      </section>
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow"><span class="eyebrow-marker" aria-hidden="true"></span> NETWORK TOOLKIT <span class="eyebrow-divider">/</span> 01</p>
+          <h1 id="page-title">Site diagnostics</h1>
+          <p class="subtitle">Inspect availability, connection health, and response details for a public website.</p>
+        </section>
 
-      <form class="search" id="diagnostic-form">
-        <label class="sr-only" for="url-input">Website URL</label>
-        <span class="url-icon" aria-hidden="true">↗</span>
-        <input id="url-input" name="url" type="url" placeholder="https://example.com" autocomplete="url" required>
-        <button id="submit-button" type="submit"><span>Run check</span><span aria-hidden="true">→</span></button>
-      </form>
-      <p class="form-hint">Only public HTTP and HTTPS sites can be checked.</p>
+        <section class="tool-panel" aria-label="Run a website check">
+          <form class="search" id="diagnostic-form">
+            <label class="sr-only" for="url-input">Website URL</label>
+            <span class="url-prefix" aria-hidden="true">URL</span>
+            <input id="url-input" name="url" type="text" inputmode="url" placeholder="example.com" autocomplete="url" autocapitalize="none" spellcheck="false" required>
+            <button id="submit-button" type="submit">
+              <span>Run check</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4"></path></svg>
+            </button>
+          </form>
+          <p class="form-hint"><span class="hint-key" aria-hidden="true">i</span> Public HTTP and HTTPS sites only</p>
+        </section>
 
-      <section id="result" class="result hidden" aria-live="polite">
-        <div class="summary-card">
-          <div class="status-heading">
-            <span id="status-icon" class="status-icon" aria-hidden="true"></span>
-            <div>
-              <p class="label">WEBSITE STATUS</p>
-              <h2 id="status-title">Checking…</h2>
+        <section id="result" class="result hidden" aria-live="polite">
+          <div class="summary-panel">
+            <div class="status-heading">
+              <span id="status-icon" class="status-icon" aria-hidden="true"></span>
+              <div class="status-copy">
+                <p class="label">CHECK RESULT</p>
+                <h2 id="status-title">Checking…</h2>
+                <p id="result-url" class="result-url"></p>
+              </div>
+              <span id="status-code" class="status-code"></span>
             </div>
-            <span id="status-code" class="status-code"></span>
+            <dl class="metrics">
+              <div><dt class="metric-label">HTTP response</dt><dd id="metric-http">—</dd></div>
+              <div><dt class="metric-label">Ping</dt><dd id="metric-ping">—</dd></div>
+              <div><dt class="metric-label">Total time</dt><dd id="metric-time">—</dd></div>
+            </dl>
           </div>
-          <p id="result-url" class="result-url"></p>
-          <div class="metrics">
-            <div><span class="metric-label">HTTP response</span><strong id="metric-http">—</strong></div>
-            <div><span class="metric-label">Ping</span><strong id="metric-ping">—</strong></div>
-            <div><span class="metric-label">Total time</span><strong id="metric-time">—</strong></div>
-          </div>
-        </div>
 
-        <div id="error-panel" class="error-panel hidden" role="alert"></div>
-        <div id="details" class="details hidden">
-          <details open>
-            <summary><span>Connection</span><span id="connection-summary" class="detail-summary"></span></summary>
-            <div class="detail-content" id="connection-details"></div>
-          </details>
-          <details>
-            <summary><span>HTTP response</span><span id="http-summary" class="detail-summary"></span></summary>
-            <div class="detail-content" id="http-details"></div>
-          </details>
-          <details>
-            <summary><span>TLS certificate</span><span id="tls-summary" class="detail-summary"></span></summary>
-            <div class="detail-content" id="tls-details"></div>
-          </details>
-          <details>
-            <summary><span>Page information</span><span id="page-summary" class="detail-summary"></span></summary>
-            <div class="detail-content" id="page-details"></div>
-          </details>
-          <details>
-            <summary><span>Diagnostic log</span><span id="log-summary" class="detail-summary"></span></summary>
-            <div class="detail-content" id="log-details" aria-live="polite"></div>
-          </details>
-        </div>
-      </section>
+          <div id="error-panel" class="error-panel hidden" role="alert"></div>
+          <section id="details" class="details hidden" aria-label="Diagnostic details">
+            <details open>
+              <summary><span class="section-index">01</span><span class="section-title">Connection</span><span id="connection-summary" class="detail-summary"></span></summary>
+              <div class="detail-content" id="connection-details"></div>
+            </details>
+            <details>
+              <summary><span class="section-index">02</span><span class="section-title">HTTP response</span><span id="http-summary" class="detail-summary"></span></summary>
+              <div class="detail-content" id="http-details"></div>
+            </details>
+            <details>
+              <summary><span class="section-index">03</span><span class="section-title">TLS certificate</span><span id="tls-summary" class="detail-summary"></span></summary>
+              <div class="detail-content" id="tls-details"></div>
+            </details>
+            <details>
+              <summary><span class="section-index">04</span><span class="section-title">Page information</span><span id="page-summary" class="detail-summary"></span></summary>
+              <div class="detail-content" id="page-details"></div>
+            </details>
+            <details>
+              <summary><span class="section-index">05</span><span class="section-title">Diagnostic log</span><span id="log-summary" class="detail-summary"></span></summary>
+              <div class="detail-content" id="log-details" aria-live="polite"></div>
+            </details>
+          </section>
+        </section>
+      </main>
 
       <footer>
-        <span>Built for clear answers, not noise.</span>
-        <span>Checks run from your local instance.</span>
+        <span>Website Tracker <span class="footer-divider">·</span> Local diagnostics</span>
+        <span>Checks run from this instance</span>
       </footer>
-    </main>
+    </div>
   </body>
 </html>

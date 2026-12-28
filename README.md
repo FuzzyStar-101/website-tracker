@@ -1,7 +1,7 @@
 # Website Tracker
 
 A lightweight, locally hosted website diagnostics tool. Enter an HTTP or HTTPS
-URL to inspect availability, redirects, DNS, connection timings, TLS
+URL (https:// is assumed if omitted) to inspect availability, redirects, DNS, connection timings, TLS
 certificate details, response headers, and basic HTML metadata.
 
 ## Requirements
