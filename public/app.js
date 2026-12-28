@@ -10,6 +10,37 @@ const statusTitle = document.querySelector('#status-title');
 const statusIcon = document.querySelector('#status-icon');
 const statusCode = document.querySelector('#status-code');
 const resultUrl = document.querySelector('#result-url');
+const themeToggle = document.querySelector('#theme-toggle');
+
+function readThemePreference() {
+  try {
+    return window.localStorage.getItem('website-tracker-theme');
+  } catch (error) {
+    console.warn('Theme preference could not be read.', error);
+    return null;
+  }
+}
+
+function setTheme(theme, persist = false) {
+  const isLight = theme === 'light';
+  document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
+  themeToggle.setAttribute('aria-pressed', String(isLight));
+  themeToggle.setAttribute('aria-label', `Switch to ${isLight ? 'dark' : 'light'} theme`);
+  document.querySelector('meta[name="theme-color"]').content = isLight ? '#f3f4f2' : '#191c20';
+
+  if (persist) {
+    try {
+      window.localStorage.setItem('website-tracker-theme', isLight ? 'light' : 'dark');
+    } catch (error) {
+      console.warn('Theme preference could not be saved.', error);
+    }
+  }
+}
+
+setTheme(readThemePreference() === 'light' ? 'light' : 'dark');
+themeToggle.addEventListener('click', () => {
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+});
 
 function displayTime(value) {
   return value == null ? 'Unavailable' : `${Math.round(value)} ms`;
